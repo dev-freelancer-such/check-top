@@ -12,8 +12,7 @@
     {
       "binding": "DB",
       "database_name": "check-top-db",
-      // Thay bằng id in ra từ `yarn wrangler d1 create check-top-db`
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "6679835b-6626-4379-a86d-77b24b15cd10",
       "migrations_dir": "migrations"
     }
   ],
