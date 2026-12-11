@@ -1,0 +1,234 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================================
+ * UNIFIED COLOR DESIGN SYSTEM — Single Source of Truth
+ * ----------------------------------------------------------------------------
+ * Toàn bộ màu của app định nghĩa ở đây. Component KHÔNG được hardcode
+ * HEX/RGB/HSL hay tên màu Tailwind (ngoại lệ: color-editor swatches là
+ * product data, và vài variant decorative trong button.tsx là hiệu ứng).
+ *
+ * KIẾN TRÚC 3 LỚP:
+ *   1) RAW TOKENS      — giá trị brand gốc (--brand-primary-600, ...).
+ *      Thay 1 chỗ ở đây để tune cả hệ.
+ *   2) CHANNEL TOKENS  — kênh RGB thuần ("109 94 244") cho alpha ops:
+ *      `rgb(var(--primary-rgb) / 0.4)`.
+ *   3) SEMANTIC TOKENS — ý nghĩa UI (--color-surface, --color-text-primary,
+ *      --color-input-bg, ...). Đây là thứ component tiêu thụ.
+ *
+ * Tailwind `extend.colors` (xem tailwind.config.js) đã map các alias ngắn
+ * (bg-primary, text-foreground, border-border, text-success, ...) về token.
+ * ============================================================================ */
+
+@layer base {
+  :root {
+    /* ═══════════════════════════════════════════════════════════════════
+     * 1) RAW BRAND PALETTE — PeopleHub · Forest Green (4-system/01-DesignSystem)
+     * ─────────────────────────────────────────────────────────────────── */
+    /* Warm neutral */
+    --forest-ivory: #fbf8f1; /* Surfaces, sidebar, table header */
+    --forest-parchment: #f7f3ea; /* App background */
+    --forest-warm-white: #fffdf8; /* Cards */
+    --forest-cream: #f1ebdf; /* Subtle fills, hover */
+    --forest-sand: #e7decd; /* Dividers, tracks */
+    --forest-linen: #e4dbcb; /* Border default */
+    --forest-hairline: #eee7da; /* Row divider */
+    --forest-row-hover: #faf6ec; /* Table row hover */
+    --forest-taupe: #8c7f6e; /* Secondary text (alt) */
+    --forest-pebble: #a39a8b; /* Dashed edit underline, checkbox border */
+    --forest-stone: #7a7266; /* Text secondary / muted */
+    --forest-bark-ink: #4a453d; /* Ghost button / icon ink */
+    --forest-charcoal: #2a2824; /* Text primary, toast, tooltip */
+
+    /* Brand */
+    --forest-primary: #3e5a48; /* Forest green · primary */
+    --forest-primary-deep: #2f4738; /* Deep forest · hover, sidebar */
+    --forest-primary-tint: #e5ebdf; /* Selected row, avatar, focus halo */
+    --forest-sage: #8fa58a; /* Focus ring · tints */
+    --forest-sidebar-from: #5a7a64;
+    --forest-sidebar-mid: #466551;
+
+    /* Classic multicolour accents */
+    --forest-sage-green: #5f8466; /* Success */
+    --forest-sage-green-tint: #e3ebe0;
+    --forest-terracotta: #b0664a; /* Accent · hiring · eyebrow */
+    --forest-terracotta-tint: #f3e1d7;
+    --forest-wine: #86394a; /* Danger */
+    --forest-wine-hover: #6f2e3c;
+    --forest-wine-pressed: #5e2632;
+    --forest-wine-tint: #f1dde0;
+    --forest-dusty-blue: #5f7a96; /* Info */
+    --forest-dusty-blue-tint: #e2e8ee;
+    --forest-gold: #ae8a3c; /* Warning · time off */
+    --forest-gold-tint: #f2e8cf;
+    --forest-olive: #6b6b3e; /* Culture */
+    --forest-olive-tint: #ecebda;
+    --forest-bark: #6f5646; /* Sales */
+    --forest-bark-tint: #ede3da;
+    --forest-dusty-rose: #c3979a; /* Decorative */
+
+    /* Inverse surfaces (toast, tooltip) */
+    --forest-inverse-fg: #f7f3ea;
+    --forest-inverse-action: #d9c9a0;
+    --forest-inverse-success: #a7c4a0;
+    --forest-inverse-danger: #e3b7a0;
+
+    /* Status palette */
+    --status-success-500: var(--forest-sage-green);
+    --status-success-soft: var(--forest-sage-green-tint);
+    --status-warning-500: var(--forest-gold);
+    --status-warning-soft: var(--forest-gold-tint);
+    --status-danger-500: var(--forest-wine);
+    --status-danger-soft: var(--forest-wine-tint);
+    --status-info-500: var(--forest-dusty-blue);
+    --status-info-soft: var(--forest-dusty-blue-tint);
+
+    /* ═══════════════════════════════════════════════════════════════════
+     * 2) CHANNEL TOKENS — cho rgb(var(--x-rgb) / α)
+     * ─────────────────────────────────────────────────────────────────── */
+    --primary-rgb: 62, 90, 72;
+    --primary-hover-rgb: 47, 71, 56;
+    --shadow-rgb: 60, 45, 25;
+
+    /* ═══════════════════════════════════════════════════════════════════
+     * 3) SEMANTIC TOKENS — component tiêu thụ cái này
+     * ─────────────────────────────────────────────────────────────────── */
+
+    /* ---- Brand ---- */
+    --color-primary: var(--forest-primary);
+    --color-primary-hover: var(--forest-primary-deep);
+    --color-primary-active: var(--forest-primary-deep);
+    --color-primary-soft: var(--forest-primary-tint);
+    --color-primary-foreground: var(--forest-ivory);
+    --color-secondary: var(--forest-warm-white);
+    --color-secondary-foreground: var(--forest-charcoal);
+    --color-accent: var(--forest-cream);
+    --color-accent-foreground: var(--forest-charcoal);
+    --color-eyebrow: var(--forest-terracotta);
+
+    /* ---- Backgrounds / Surfaces ---- */
+    --color-background: var(--forest-parchment);
+    --color-surface: var(--forest-warm-white);
+    --color-surface-elevated: var(--forest-warm-white);
+    --color-surface-muted: var(--forest-cream);
+    --color-surface-subtle: var(--forest-ivory);
+    --color-surface-hover: var(--forest-row-hover);
+    --color-track: var(--forest-sand);
+    --color-sidebar: var(--forest-primary-deep);
+    --gradient-sidebar: linear-gradient(
+      165deg,
+      var(--forest-sidebar-from) 0%,
+      var(--forest-sidebar-mid) 45%,
+      var(--forest-primary-deep) 100%
+    );
+    --color-card: var(--forest-warm-white);
+    --color-popover: var(--forest-warm-white);
+    --color-tooltip: var(--forest-charcoal);
+    --color-tooltip-foreground: var(--forest-inverse-fg);
+    --color-overlay: rgba(36, 28, 60, 0.38);
+    --color-nav-badge: #efebff;
+
+    /* ---- Text ---- */
+    --color-text-primary: var(--forest-charcoal);
+    --color-text-secondary: var(--forest-bark-ink);
+    --color-text-muted: var(--forest-stone);
+    --color-text-subtle: var(--forest-taupe);
+    --color-text-disabled: var(--forest-pebble);
+
+    /* ---- Borders ---- */
+    --color-border: var(--forest-linen);
+    --color-border-subtle: var(--forest-hairline);
+    --color-border-strong: var(--forest-pebble);
+
+    /* ---- Interactive states ---- */
+    --color-active: #e9e0cf;
+    --color-focus-ring: var(--forest-sage);
+
+    /* ---- Status ---- */
+    --color-success: var(--status-success-500);
+    --color-success-foreground: var(--forest-ivory);
+    --color-success-soft: var(--status-success-soft);
+    --color-warning: var(--status-warning-500);
+    --color-warning-foreground: var(--forest-ivory);
+    --color-warning-soft: var(--status-warning-soft);
+    --color-danger: var(--status-danger-500);
+    --color-danger-hover: var(--forest-wine-hover);
+    --color-danger-active: var(--forest-wine-pressed);
+    --color-danger-foreground: var(--forest-ivory);
+    --color-danger-soft: var(--status-danger-soft);
+    --color-info: var(--status-info-500);
+    --color-info-foreground: var(--forest-ivory);
+    --color-info-soft: var(--status-info-soft);
+
+    /* ---- Category accents (department / feature tags) ---- */
+    --color-terracotta: var(--forest-terracotta);
+    --color-terracotta-soft: var(--forest-terracotta-tint);
+    --color-olive: var(--forest-olive);
+    --color-olive-soft: var(--forest-olive-tint);
+    --color-bark: var(--forest-bark);
+    --color-bark-soft: var(--forest-bark-tint);
+    --color-dusty-rose: var(--forest-dusty-rose);
+
+    /* ---- Inverse (toast) ---- */
+    --color-inverse: var(--forest-charcoal);
+    --color-inverse-foreground: var(--forest-inverse-fg);
+    --color-inverse-action: var(--forest-inverse-action);
+    --color-inverse-success: var(--forest-inverse-success);
+    --color-inverse-danger: var(--forest-inverse-danger);
+
+    /* ---- Component slots ---- */
+    --color-input-bg: var(--color-surface);
+    --color-input-border: var(--color-border);
+
+    /* ---- Radius (8 chip · 10 input/button · 14 card · 18 sheet · 28 sidebar) ---- */
+    --radius-chip: 8px;
+    --radius-input: 10px;
+    --radius-card: 14px;
+    --radius-sheet: 18px;
+    --radius-sidebar: 28px;
+
+    /* ═══════════════════════════════════════════════════════════════════
+     * 4) BACKWARD-COMPAT ALIASES — tailwind.config.js vẫn đọc tên cũ
+     * ─────────────────────────────────────────────────────────────────── */
+    --primary: var(--color-primary);
+    --radius: 0.625rem;
+
+    /* ═══════════════════════════════════════════════════════════════════
+     * ELEVATION — Forest: e1 card · e2 popover · e3 sheet (warm brown shadow)
+     * ─────────────────────────────────────────────────────────────────── */
+    --elevation-1:
+      0 1px 0 rgba(255, 255, 255, 0.8) inset,
+      0 10px 24px -20px rgba(var(--shadow-rgb), 0.35);
+    --elevation-2: 0 18px 40px -16px rgba(var(--shadow-rgb), 0.45);
+    --elevation-3: 0 30px 60px -20px rgba(var(--shadow-rgb), 0.5);
+    --elevation-sidebar: 0 30px 60px -30px rgba(30, 15, 90, 0.55);
+    --elevation-modal: 0 40px 80px -30px rgba(30, 20, 60, 0.6);
+    --elevation-button-primary:
+      0 1px 0 rgba(255, 255, 255, 0.18) inset,
+      0 6px 14px -8px rgba(60, 40, 140, 0.45);
+    --focus-ring-shadow:
+      0 0 0 3px var(--color-background), 0 0 0 5px var(--color-focus-ring);
+    --focus-halo: 0 0 0 3px var(--forest-primary-tint);
+
+
+
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  /* Icons — Lucide outline 1.6px (4-system §07). Override per icon với [--icon-stroke:2]. */
+  .lucide {
+    stroke-width: var(--icon-stroke, 1.6);
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    /* Design dùng line-height mặc định của trình duyệt */
+    line-height: normal;
+  }
+}

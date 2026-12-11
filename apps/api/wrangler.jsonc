@@ -1,0 +1,39 @@
+// Cloudflare Worker: Express API (/api/*) + FE build (apps/web/dist) cùng 1 domain.
+// Docs: https://developers.cloudflare.com/workers/wrangler/configuration/
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "check-top",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  // nodejs_compat: chạy Express (node:http) trên Workers
+  "compatibility_flags": ["nodejs_compat"],
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "check-top-db",
+      // Thay bằng id in ra từ `yarn wrangler d1 create check-top-db`
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // FE build — `yarn deploy` ở root build web trước rồi mới deploy
+  "assets": {
+    "directory": "../web/dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+
+  "vars": {
+    // Chỉ cần khi FE ở domain khác gọi thẳng API; nhiều origin cách nhau dấu phẩy
+    "CORS_ORIGIN": "http://localhost:5173"
+  },
+
+  // Dọn phiên đăng nhập hết hạn lúc 03:00 UTC mỗi ngày (src/worker.ts → scheduled)
+  "triggers": { "crons": ["0 3 * * *"] },
+
+  "observability": { "enabled": true },
+
+  "dev": { "port": 3100 }
+}

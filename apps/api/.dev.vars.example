@@ -1,0 +1,4 @@
+# Copy thành `.dev.vars` (wrangler dev đọc file này). KHÔNG commit `.dev.vars`.
+# Tạo chuỗi ngẫu nhiên: node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+# Production đặt bằng: yarn wrangler secret put JWT_SECRET
+JWT_SECRET=

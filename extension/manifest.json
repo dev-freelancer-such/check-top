@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "Check Top – Google Rank Bridge",
+  "version": "1.1.0",
+  "description": "Kiểm tra thứ hạng Google (organic, giống cách SEOquake đánh số) và tình trạng truy cập (bị chặn / lỗi) cho nhiều domain × nhiều keyword từ web app Check Top.",
+  "permissions": [
+    "tabs",
+    "scripting",
+    "webRequest"
+  ],
+  "host_permissions": [
+    "https://www.google.com/*",
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ],
+      "js": [
+        "bridge.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}

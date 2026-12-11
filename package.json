@@ -1,0 +1,30 @@
+{
+  "name": "check-top",
+  "private": true,
+  "packageManager": "yarn@4.17.1",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c cyan,magenta \"yarn workspace @check-top/api dev\" \"yarn workspace @check-top/web dev:fullstack\"",
+    "dev:web": "yarn workspace @check-top/web dev",
+    "dev:api": "yarn workspace @check-top/api dev",
+    "build": "yarn workspace @check-top/web build && yarn workspace @check-top/api build",
+    "lint": "yarn workspaces foreach -A --exclude check-top run lint",
+    "typecheck": "yarn workspaces foreach -A --exclude check-top run typecheck",
+    "format": "prettier --write \"apps/*/src/**/*.{ts,tsx,js,jsx,json,css,md}\"",
+    "deploy": "yarn workspace @check-top/web build && yarn workspace @check-top/api deploy",
+    "db:migration:new": "yarn workspace @check-top/api db:migration:new",
+    "db:migrate:local": "yarn workspace @check-top/api db:migrate:local",
+    "db:seed:local": "yarn workspace @check-top/api db:seed:local",
+    "db:migrate:remote": "yarn workspace @check-top/api db:migrate:remote"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "prettier": "^3.9.10"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "name": "@check-top/api",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "mkdir -p ../web/dist && wrangler dev",
+    "build": "prisma generate && wrangler deploy --dry-run --outdir dist",
+    "deploy": "prisma generate && wrangler deploy",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "prisma generate && wrangler types && tsc --noEmit",
+    "postinstall": "prisma generate",
+    "cf:types": "wrangler types",
+    "db:generate": "prisma generate",
+    "db:migration:new": "node --no-warnings scripts/new-migration.mjs",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:seed:local": "node --no-warnings scripts/seed-local.mjs",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "db:studio": "echo 'Xem DB local: yarn wrangler d1 execute DB --local --command \"SELECT * FROM rank_groups\"'",
+    "admin:set-role": "node --no-warnings scripts/set-role.mjs",
+    "admin:create": "node --no-warnings scripts/create-admin.mjs"
+  },
+  "dependencies": {
+    "@check-top/shared": "workspace:^",
+    "@prisma/adapter-d1": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "jose": "^6.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.19.2",
+    "eslint": "^9.17.0",
+    "eslint-config-prettier": "^10.1.8",
+    "globals": "^17.13.0",
+    "prisma": "7.10.1",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.72.0",
+    "wrangler": "^4"
+  }
+}

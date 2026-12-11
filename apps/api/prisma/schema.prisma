@@ -1,0 +1,203 @@
+// DB: Cloudflare D1 (SQLite). Đổi schema → `yarn db:migration:new <ten>` rồi apply.
+//
+// Quy tắc dữ liệu: mọi bảng nghiệp vụ đều có `userId` (trực tiếp hoặc qua RankRun)
+// và mọi query ở service đều lọc theo user đang đăng nhập → user chỉ thấy dữ liệu của mình.
+//
+// D1 là SQLite: không có kiểu mảng (lưu JSON text), tối đa 100 tham số/câu lệnh,
+// không có interactive transaction.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+  runtime  = "cloudflare"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// ─── Tài khoản ────────────────────────────────────────────────────────────────
+
+model User {
+  id               String    @id @default(uuid())
+  /// Lưu dạng chữ thường — đăng nhập không phân biệt hoa thường
+  username         String    @unique
+  fullName         String    @map("full_name")
+  /// `pbkdf2-sha256$<iterations>$<salt>$<hash>` (base64)
+  passwordHash     String    @map("password_hash")
+  /// 'staff' | 'super_admin' (USER_ROLES ở @check-top/shared). Default "Owner" là giá trị cũ
+  /// trong DB — đổi default trên SQLite phải tạo lại bảng (DROP users sẽ cascade dữ liệu),
+  /// nên giữ nguyên; code luôn ghi role tường minh, giá trị lạ được coi là staff (toUserRole).
+  role             String    @default("Owner")
+  /// false = super admin đã khoá đăng nhập
+  isActive         Boolean   @default(true) @map("is_active")
+  disabledAt       DateTime? @map("disabled_at")
+  disabledReason   String?   @map("disabled_reason")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+  lastLoginAt      DateTime? @map("last_login_at")
+  /// Số lần nhập sai mật khẩu liên tiếp (reset khi đăng nhập đúng)
+  failedLoginCount Int       @default(0) @map("failed_login_count")
+  /// Khoá đăng nhập tới thời điểm này sau quá nhiều lần sai
+  lockedUntil      DateTime? @map("locked_until")
+
+  sessions          Session[]
+  auditLogsAsActor  AdminAuditLog[]     @relation("AuditActor")
+  auditLogsAsTarget AdminAuditLog[]     @relation("AuditTarget")
+  groups            RankGroup[]
+  runs              RankRun[]
+  domainStats       RankRunDomainStat[]
+
+  @@map("users")
+}
+
+/// Phiên đăng nhập (1 thiết bị). Xác thực request bằng JWT access token ngắn hạn
+/// (không tra DB); bảng này giữ refresh token để cấp access token mới.
+/// Refresh token đổi mới mỗi lần dùng (rotation); DB chỉ lưu SHA-256 của token.
+model Session {
+  /// = claim `sid` trong JWT access token
+  id                       String    @id @default(uuid())
+  userId                   String    @map("user_id")
+  /// SHA-256 (hex) của refresh token hiện tại
+  refreshTokenHash         String    @unique @map("refresh_token_hash")
+  /// Refresh token ngay trước đó — dùng lại sau thời gian ân hạn = token bị lộ → huỷ phiên
+  previousRefreshTokenHash String?   @unique @map("previous_refresh_token_hash")
+  rotatedAt                DateTime? @map("rotated_at")
+  /// "Ghi nhớ thiết bị": refresh sống 30 ngày (gia hạn mỗi lần dùng), không thì 1 ngày
+  isPersistent             Boolean   @default(false) @map("is_persistent")
+  userAgent                String?   @map("user_agent")
+  createdAt                DateTime  @default(now()) @map("created_at")
+  lastUsedAt               DateTime  @default(now()) @map("last_used_at")
+  expiresAt                DateTime  @map("expires_at")
+  user                     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+// ─── Group domain + keyword ───────────────────────────────────────────────────
+
+/// Bộ domain + keyword lưu lại để dùng cho các lần check sau
+model RankGroup {
+  id         String   @id @default(uuid())
+  userId     String   @map("user_id")
+  name       String
+  /// Tên viết thường — chặn trùng tên trong cùng 1 user
+  nameKey    String   @map("name_key")
+  /// Khoá sắp xếp theo bảng chữ cái tiếng Việt: bỏ dấu, đ→d (SQLite so theo mã ký tự)
+  nameSort   String   @default("") @map("name_sort")
+  /// JSON string[]
+  domains    String
+  /// JSON string[]
+  keywords   String
+  /// Tên + domain + keyword viết thường (toLocaleLowerCase 'vi') — để tìm kiếm
+  /// không phân biệt hoa thường cả chữ có dấu (LIKE của SQLite chỉ làm được với ASCII)
+  searchText String   @default("") @map("search_text")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, nameKey])
+  @@index([userId, createdAt])
+  @@index([userId, nameSort])
+  @@map("rank_groups")
+}
+
+// ─── Lịch sử kiểm tra ─────────────────────────────────────────────────────────
+
+/// 1 lượt kiểm tra thứ hạng + số liệu tóm tắt (hiện ở trang lịch sử)
+model RankRun {
+  id                String   @id @default(uuid())
+  userId            String   @map("user_id")
+  createdAt         DateTime @default(now()) @map("created_at")
+  startedAt         DateTime @map("started_at")
+  depth             Int
+  hl                String
+  gl                String
+  isCancelled       Boolean  @default(false) @map("is_cancelled")
+  /// JSON string[] — thứ tự gốc, tuple trong RankRunChunk tham chiếu theo index
+  keywords          String
+  /// JSON string[]
+  domains           String
+  keywordCount      Int      @map("keyword_count")
+  domainCount       Int      @map("domain_count")
+  resultCount       Int      @map("result_count")
+  rankedPairs       Int      @map("ranked_pairs")
+  top10Pairs        Int      @map("top10_pairs")
+  keywordsWithTop10 Int      @map("keywords_with_top10")
+  averagePosition   Float?   @map("average_position")
+  /// JSON SiteHealth[] — tình trạng truy cập từng domain (≤ 500, chỉ đọc theo lượt)
+  siteHealth        String   @default("[]") @map("site_health")
+
+  user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chunks      RankRunChunk[]
+  domainStats RankRunDomainStat[]
+
+  @@index([userId, createdAt])
+  @@map("rank_runs")
+}
+
+/// Kết quả chi tiết, nén: JSON `[keywordIndex, domainIndex, position|null, url|null][]`,
+/// chia khúc ~500KB (D1 giới hạn ~2MB/dòng).
+model RankRunChunk {
+  runId String  @map("run_id")
+  seq   Int
+  data  String
+  run   RankRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@id([runId, seq])
+  @@map("rank_run_chunks")
+}
+
+// ─── Phân tích ────────────────────────────────────────────────────────────────
+
+/// Số liệu từng domain trong 1 lượt (giống "Số keyword đang top theo domain" ở FE).
+/// Tính sẵn khi lưu lượt để xem xu hướng domain qua nhiều lượt mà không phải giải nén kết quả.
+model RankRunDomainStat {
+  runId           String   @map("run_id")
+  userId          String   @map("user_id")
+  domain          String
+  /// = RankRun.createdAt — để query xu hướng theo thời gian
+  checkedAt       DateTime @map("checked_at")
+  checkedKeywords Int      @map("checked_keywords")
+  rankedKeywords  Int      @map("ranked_keywords")
+  top3Keywords    Int      @map("top3_keywords")
+  top10Keywords   Int      @map("top10_keywords")
+  averagePosition Float?   @map("average_position")
+  bestPosition    Int?     @map("best_position")
+  /// Click ước tính / 100 lượt tìm mỗi keyword (theo CTR vị trí, như share of voice ở FE)
+  estimatedClicks Float    @map("estimated_clicks")
+  /// Tình trạng site lượt đó (ok, blocked, ...) — null nếu extension không đo
+  siteStatus      String?  @map("site_status")
+
+  run  RankRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  user User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([runId, domain])
+  @@index([userId, domain, checkedAt])
+  @@map("rank_run_domain_stats")
+}
+
+// ─── Quản trị ─────────────────────────────────────────────────────────────────
+
+/// Nhật ký thao tác của super admin trên tài khoản user (tạo, đổi role, khoá / mở…).
+/// Giữ lại cả khi user bị xoá (FK → NULL, còn username chụp lại lúc ghi).
+model AdminAuditLog {
+  id             String   @id @default(uuid())
+  actorId        String?  @map("actor_id")
+  actorUsername  String   @map("actor_username")
+  targetUserId   String?  @map("target_user_id")
+  targetUsername String?  @map("target_username")
+  /// ADMIN_AUDIT_ACTIONS ở @check-top/shared
+  action         String
+  /// JSON object
+  detail         String   @default("{}")
+  createdAt      DateTime @default(now()) @map("created_at")
+  actor          User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  targetUser     User?    @relation("AuditTarget", fields: [targetUserId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([targetUserId, createdAt])
+  @@map("admin_audit_logs")
+}
