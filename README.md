@@ -65,9 +65,10 @@ Trong Cloudflare → Worker `check-site-top` → **Settings → Builds**, đặt
 | Git branch | `main` |
 | Root directory | `/` (để trống / repo root) |
 | Build command | `yarn build` |
-| Deploy command | `yarn deploy` |
+| Deploy command | `yarn deploy` (**không** dùng `npx wrangler deploy`) |
 
-`yarn build` build FE + bundle Worker; `yarn deploy` chạy `wrangler deploy` trong `apps/api`.
+`yarn build` build FE + bundle Worker; `yarn deploy` chạy `wrangler deploy` trong `apps/api`.  
+Dùng `npx wrangler deploy` ở root monorepo sẽ lỗi vì không thấy `wrangler.jsonc` của API.
 
 Sau khi có domain thật (vd. `https://check-top.<account>.workers.dev`), thêm domain đó vào
 `content_scripts.matches` trong `extension/manifest.json` rồi reload extension — extension hiện
