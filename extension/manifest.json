@@ -20,7 +20,8 @@
     {
       "matches": [
         "http://localhost/*",
-        "http://127.0.0.1/*"
+        "http://127.0.0.1/*",
+        "https://check-site-top.dev-freelancer-such.workers.dev/*"
       ],
       "js": [
         "bridge.js"
