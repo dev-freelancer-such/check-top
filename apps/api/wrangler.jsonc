@@ -2,7 +2,7 @@
 // Docs: https://developers.cloudflare.com/workers/wrangler/configuration/
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
-  "name": "check-top",
+  "name": "check-site-top",
   "main": "src/worker.ts",
   "compatibility_date": "2026-12-01",
   // nodejs_compat: chạy Express (node:http) trên Workers

@@ -13,7 +13,7 @@
     "dev": "concurrently -k -n api,web -c cyan,magenta \"yarn workspace @check-top/api dev\" \"yarn workspace @check-top/web dev:fullstack\"",
     "dev:web": "yarn workspace @check-top/web dev",
     "dev:api": "yarn workspace @check-top/api dev",
-    "build": "yarn workspace @check-top/web build && yarn workspace @check-top/api build",
+    "build": "yarn workspace @check-top/web build && yarn workspace @check-top/api build && node scripts/write-deploy-redirect.mjs",
     "lint": "yarn workspaces foreach -A --exclude check-top run lint",
     "typecheck": "yarn workspaces foreach -A --exclude check-top run typecheck",
     "format": "prettier --write \"apps/*/src/**/*.{ts,tsx,js,jsx,json,css,md}\"",
