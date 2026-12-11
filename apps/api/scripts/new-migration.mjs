@@ -51,6 +51,16 @@ rmSync(TMP_DB, { force: true })
 
 if (!/\b(CREATE|ALTER|DROP|INSERT|UPDATE|DELETE)\b/i.test(sql)) {
   console.log('Schema không đổi so với migrations/ — không tạo file.')
+  console.log('')
+  console.log('Migration D1 nằm ở apps/api/migrations/ (không phải prisma/migrations).')
+  console.log(
+    existing.length
+      ? `Hiện có ${existing.length} file: ${existing.join(', ')}`
+      : 'Chưa có file migration nào.',
+  )
+  console.log('Apply lên D1 local:  yarn db:migrate:local')
+  console.log('Apply lên D1 cloud:  yarn db:migrate:remote  (cần wrangler login)')
+  console.log('Tạo file mới chỉ khi đã sửa prisma/schema.prisma.')
   process.exit(0)
 }
 
