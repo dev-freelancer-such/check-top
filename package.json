@@ -17,7 +17,7 @@
     "lint": "yarn workspaces foreach -A --exclude check-top run lint",
     "typecheck": "yarn workspaces foreach -A --exclude check-top run typecheck",
     "format": "prettier --write \"apps/*/src/**/*.{ts,tsx,js,jsx,json,css,md}\"",
-    "deploy": "yarn workspace @check-top/web build && yarn workspace @check-top/api deploy",
+    "deploy": "yarn workspace @check-top/api deploy",
     "db:migration:new": "yarn workspace @check-top/api db:migration:new",
     "db:migrate:local": "yarn workspace @check-top/api db:migrate:local",
     "db:seed:local": "yarn workspace @check-top/api db:seed:local",

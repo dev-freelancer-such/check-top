@@ -51,10 +51,23 @@ yarn wrangler d1 create check-top-db      # tạo DB → copy database_id vào w
 yarn wrangler secret put JWT_SECRET       # khoá ký JWT (chuỗi ngẫu nhiên ≥ 32 ký tự, khác local)
 cd ../..
 yarn db:migrate:remote                    # tạo bảng trên D1 cloud
-yarn deploy                               # build web + deploy Worker
+yarn build && yarn deploy                 # build web + deploy Worker
 ```
 
-Các lần sau chỉ cần `yarn deploy` (và `yarn db:migrate:remote` nếu có migration mới).
+Các lần sau chỉ cần `yarn build && yarn deploy` (và `yarn db:migrate:remote` nếu có migration mới).
+
+### Workers Builds (auto deploy khi push/merge `main`)
+
+Trong Cloudflare → Worker `check-site-top` → **Settings → Builds**, đặt:
+
+| Setting | Giá trị |
+|---|---|
+| Git branch | `main` |
+| Root directory | `/` (để trống / repo root) |
+| Build command | `yarn build` |
+| Deploy command | `yarn deploy` |
+
+`yarn build` build FE + bundle Worker; `yarn deploy` chạy `wrangler deploy` trong `apps/api`.
 
 Sau khi có domain thật (vd. `https://check-top.<account>.workers.dev`), thêm domain đó vào
 `content_scripts.matches` trong `extension/manifest.json` rồi reload extension — extension hiện
